@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scamnite | Real-Time DM Scam Detection</title>
+  <link rel="icon" type="image/x-icon" href="C:\Users\dell\OneDrive\Desktop\scamnite\favicon.png" />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet" />
+  <!-- Bootstrap CSS -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+  />
+
+  <style>
+    :root {
+      --primary-green: #198754;
+      --primary-green-dark: #146c43;
+      --secondary-color: #6c757d;
+      --bg-light: #f7f9fa;
+      --bg-dark: #1a1a1a;
+      --text-dark: #212529;
+      --text-light: #e9ecef;
+      --border-radius: 12px;
+      --transition-fast: 0.2s ease;
+    }
+
+    /* Base Styles */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+      background: var(--bg-light);
+      color: var(--text-dark);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    body.dark {
+      background: var(--bg-dark);
+      color: var(--text-light);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background-color: var(--primary-green-dark);
+      border-radius: 12px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--primary-green);
+    }
+
+    /* Navbar */
+    nav.navbar {
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1100;
+      background: white;
+      transition: background-color 0.3s;
+    }
+    body.dark nav.navbar {
+      background: #121212;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.8);
+    }
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.75rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .navbar-brand img {
+      height: 36px;
+      width: 36px;
+      border-radius: 8px;
+    }
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+    .nav-controls input.form-control {
+      flex-grow: 1;
+      min-width: 150px;
+      max-width: 300px;
+      border-radius: 8px;
+      border-color: #d0dbde;
+      transition: border-color 0.3s;
+    }
+    .nav-controls input.form-control:focus {
+      border-color: var(--primary-green);
+      box-shadow: 0 0 5px var(--primary-green);
+    }
+    .nav-controls button {
+      border-radius: 8px;
+      min-width: 44px;
+      padding: 8px 12px;
+      transition: background-color var(--transition-fast);
+    }
+    .nav-controls button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+    .nav-controls button:hover:not(:disabled) {
+      background-color: var(--primary-green);
+      color: white;
+    }
+    .login-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    /* Main Layout */
+    #main-container {
+      display: flex;
+      flex-grow: 1;
+      overflow: hidden;
+      height: calc(100vh - 64px);
+      background: white;
+      border-top: 1px solid #e4e7eb;
+      transition: background-color 0.3s;
+    }
+    body.dark #main-container {
+      background: #181818;
+      border-top-color: #2b2b2b;
+    }
+
+    /* Sidebar */
+    #side-bar {
+      width: 240px;
+      background-color: #f8fafb;
+      border-right: 1px solid #e4e7eb;
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 1rem;
+    }
+    body.dark #side-bar {
+      background-color: #202020;
+      border-right-color: #333;
+    }
+    #side-bar .nav-link {
+      color: #67748a;
+      padding: 12px 16px;
+      margin: 4px 0;
+      border-radius: var(--border-radius);
+      font-weight: 600;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+      user-select: none;
+    }
+    #side-bar .nav-link i {
+      font-size: 1.2rem;
+    }
+    #side-bar .nav-link.active,
+    #side-bar .nav-link:hover {
+      color: var(--primary-green);
+      background-color: #ecfdf5;
+    }
+    body.dark #side-bar .nav-link {
+      color: #9fa6b2;
+    }
+    body.dark #side-bar .nav-link.active,
+    body.dark #side-bar .nav-link:hover {
+      color: var(--primary-green);
+      background-color: #14532d;
+    }
+    /* Profile Section */
+    #profile-section {
+      margin-top: auto;
+      padding-top: 2rem;
+      border-top: 1px solid #e4e7eb;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+    }
+    body.dark #profile-section {
+      border-top-color: #333;
+    }
+    #profile-section img {
+      height: 48px;
+      width: 48px;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+    #profile-section .profile-info {
+      flex-grow: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      color: #101828;
+    }
+    body.dark #profile-section .profile-info {
+      color: #d1d5db;
+    }
+    #profile-section .profile-name {
+      font-weight: 700;
+      margin: 0;
+      font-size: 1rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #profile-section .profile-email {
+      font-size: 0.85rem;
+      margin: 0;
+      opacity: 0.7;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #profile-section button {
+      border: none;
+      background: transparent;
+      color: #67748a;
+      cursor: pointer;
+      font-size: 1.5rem;
+      transition: color 0.2s ease;
+      padding: 0;
+      user-select: none;
+    }
+    #profile-section button:hover {
+      color: var(--primary-green);
+    }
+    /* Content Area */
+    #content-area {
+      flex-grow: 1;
+      padding: 1.5rem;
+      overflow-y: auto;
+      position: relative;
+      transition: background-color 0.3s;
+    }
+    body.dark #content-area {
+      background-color: #121212;
+      color: var(--text-light);
+    }
+    /* Messages container */
+    #dm-container .card {
+      cursor: default;
+      user-select: text;
+    }
+
+    /* Buttons */
+    .btn-outline-success {
+      border-color: var(--primary-green);
+      color: var(--primary-green);
+    }
+    .btn-outline-success:hover {
+      background-color: var(--primary-green);
+      color: #fff;
+    }
+    .btn-outline-primary {
+      border-color: #0d6efd;
+      color: #0d6efd;
+    }
+    .btn-outline-primary:hover {
+      background-color: #0d6efd;
+      color: #fff;
+    }
+    .btn-outline-danger {
+      border-color: var(--color-danger);
+      color: var(--color-danger);
+    }
+    .btn-outline-danger:hover {
+      background-color: var(--color-danger);
+      color: #fff;
+    }
+    .btn-outline-secondary {
+      border-color: #6c757d;
+      color: #6c757d;
+    }
+    .btn-outline-secondary:hover {
+      background-color: #6c757d;
+      color: #fff;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      #side-bar {
+        width: 60px;
+        padding: 1rem 0.5rem;
+      }
+      #side-bar .nav-link {
+        padding: 10px 8px;
+        font-size: 0;
+      }
+      #side-bar .nav-link::before {
+        content: attr(data-tab);
+        font-size: 0.6rem;
+        color: #adb5bd;
+        display: block;
+      }
+      #profile-section {
+        flex-direction: column;
+        align-items: center;
+        padding: 1rem 0;
+        margin-top: auto;
+      }
+      #profile-section .profile-info {
+        display: none;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-white shadow sticky-top" aria-label="Main navigation" style="background: var(--bg-light);">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="C:\Users\dell\OneDrive\Desktop\scamnite\mini-pro-3.html" tabindex="0" aria-label="Scamnite Home">
+        <img src="C:\Users\dell\Downloads\Scamnite Logo - Scam Prevention Focus.png" alt="Scamnite Logo" />
+        
+      </a>
+      <div class="d-flex align-items-center gap-2 flex-grow-1" role="search" style="min-width: 0; max-width: 500px;">
+        <input
+          type="search"
+          id="searchInput"
+          class="form-control"
+          placeholder="Search DMs..."
+          aria-label="Search Direct Messages"
+          style="min-width: 0;"
+        />
+        <button
+          class="btn btn-outline-success"
+          id="btnToggleView"
+          title="Toggle Compact View"
+          aria-pressed="false"
+          aria-label="Toggle Compact View"
+        >
+          <i class="fas fa-compress"></i>
+          <span class="visually-hidden">Toggle Compact View</span>
+        </button>
+        <button
+          class="btn btn-outline-danger"
+          id="btnClearAlerts"
+          title="Clear All Alerts"
+          aria-label="Clear All Alerts"
+        >
+          <i class="fas fa-trash"></i>
+          <span class="visually-hidden">Clear All Alerts</span>
+        </button>
+      </div>
+      <div class="d-flex align-items-center gap-3 ms-3">
+        <!-- Log In Button -->
+<button class="btn btn-outline-primary"
+        id="btnLoginOption"
+        data-bs-toggle="modal"
+        data-bs-target="#loginModal"
+        aria-label="Login option">
+  Log In
+</button>
+
+<!-- Sign In Button -->
+<button class="btn btn-success d-flex align-items-center gap-1"
+        id="btnLoginToggle"
+        data-bs-toggle="modal"
+        data-bs-target="#loginModal"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls="loginModal"
+        aria-label="User Login or Profile">
+  <i class="fas fa-user"></i><span id="loginStatus">Sign In</span>
+</button>
+
+      </div>
+    </div>
+  </nav>
+
+  <div id="main-container" aria-live="polite" aria-atomic="true" aria-relevant="additions" style="display:flex; flex-grow:1; overflow:hidden; background: var(--bg-light); color: var(--text-dark);">
+    <nav id="side-bar" aria-label="SpamHawk Navigation" style="width:240px; background-color: var(--bg-light); padding: 1.5rem 1rem; display: flex; flex-direction: column; user-select:none;">
+      <a href="#" class="nav-link active" data-tab="detected" tabindex="0" id="navDetected" data-tab="Detected"><i class="fas fa-exclamation-triangle"></i> Detected Scam Messages</a>
+      <a href="#" class="nav-link" data-tab="saved" tabindex="0" id="navSaved" data-tab="Saved"><i class="fas fa-bookmark"></i> Saved Messages</a>
+      <a href="#" class="nav-link" data-tab="deleted" tabindex="0" id="navDeleted" data-tab="Deleted"><i class="fas fa-trash-alt"></i> Deleted Messages</a>
+      <a href="#" class="nav-link" data-tab="history" tabindex="0" id="navHistory" data-tab="History"><i class="fas fa-history"></i> History</a>
+      <a href="#" class="nav-link" data-tab="dashboard" tabindex="0" id="navDashboard" data-tab="Dashboard"><i class="fas fa-chart-pie"></i> Dashboard</a>
+      <div id="profile-section" tabindex="0" aria-label="User profile" style="margin-top:auto; padding-top:2rem; border-top:1px solid #dfe3e8; display:none; flex-direction: row; align-items:center; gap:12px; color:#444;">
+        <img src="" alt="User avatar" id="profileAvatar" style="width:48px; height:48px; border-radius:12px; object-fit:cover;" / src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/488ffe68-2490-4023-ab6c-d3b0a05a11c3.png">
+        <div class="profile-info">
+          <p id="profileName" style="font-weight:600; margin-bottom:0;"></p>
+          <p id="profileEmail" style="opacity:0.7; margin-bottom:0; font-size:0.85rem;"></p>
+        </div>
+        <button id="btnLogout" aria-label="Logout" title="Logout" class="btn btn-outline-secondary btn-sm" style="user-select:none;"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </nav>
+
+    <section id="content-area" tabindex="0" aria-live="polite" aria-atomic="true" aria-relevant="additions" style="flex-grow:1; overflow-y:auto; padding:1.5rem; background: var(--bg-light);">
+      <!-- Main content area -->
+       <div id="dmList" class="container-fluid p-0"></div>
+      <div id="dashboard-container" style="display:none; padding:1rem;"></div>
+    </section>
+  </div>
+
+  <!-- Notification Popup -->
+  <div id="notification-popup" role="alert" aria-live="assertive" aria-atomic="true" style="position:fixed; bottom:30px; right:30px; width:320px; background: linear-gradient(135deg, var(--color-danger), #a71d2a); color:#fff; padding:16px 20px; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,0.3); font-size:14px; user-select:none; display:none; z-index:1050;">
+    <h4 style="font-weight:700; margin-bottom:6px;">Potential Scam Detected</h4>
+    <p id="notification-message" style="margin-bottom:10px; line-height:1.2;"></p>
+    <div>
+      <button id="btn-notify-continue" class="btn btn-outline-light btn-sm me-2" style="font-weight:600; cursor:pointer;">Continue</button>
+      <button id="btn-notify-block" class="btn btn-outline-light btn-sm me-2" style="font-weight:600; cursor:pointer;">Block</button>
+      <button id="btn-notify-save" class="btn btn-outline-light btn-sm" style="font-weight:600; cursor:pointer;">Save</button>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <!-- Login/Signup Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg animate-pop">
+    <div class="modal-content login-box d-flex justify-content-center">
+      <div class="row g-4 align-items-center justify-content-center w-100">
+        <div class="col-md-5 p-4 d-flex align-items-center justify-content-center position-relative">
+          <div class="separator-line"></div>
+          <div class="greeting-box text-center animate-fade-in">
+            <h3 class="fw-bold">👋 Welcome!</h3>
+            <p class="lead">Join our community and explore the power of connection.</p>
+          </div>
+        </div>
+        <div class="col-md-6 p-5 ms-md-3">
+          <div class="d-flex justify-content-center mb-4">
+            <button class="btn toggle-btn active" id="showLogin">Login</button>
+            <button class="btn toggle-btn" id="showSignup">Signup</button>
+          </div>
+
+          <!-- Login Section -->
+          <div id="login-section" class="animate-fade-in">
+            <h2 class="text-center mb-4">Login Form</h2>
+            <form id="loginForm">
+              <div class="mb-4">
+                <input type="email" class="form-control" placeholder="Email Address" required />
+              </div>
+              <div class="mb-4">
+                <input type="password" class="form-control" placeholder="Password" required />
+              </div>
+              <div class="mb-3 text-end">
+                <a href="#" class="text-primary small">Forgot password?</a>
+              </div>
+              <button type="submit" class="btn btn-gradient w-100 animate-btn-slide">Login</button>
+              <p class="text-center mt-3">Not a member? <a href="C:/Users/dell/OneDrive/Desktop/scamnite/login%20page.html">Signup now</a></p>
+            </form>
+          </div>
+
+          <!-- Signup Section -->
+          <div id="signup-section" class="animate-fade-in" style="display: none;">
+            <h2 class="text-center mb-4">Signup Form</h2>
+            <form id="signupForm">
+              <div class="mb-4">
+                <input type="email" class="form-control" placeholder="Email Address" required />
+              </div>
+              <div class="mb-4">
+                <input type="password" class="form-control" placeholder="Password" required />
+              </div>
+              <div class="mb-4">
+                <input type="password" class="form-control" placeholder="Confirm password" required />
+              </div>
+              <button type="submit" class="btn btn-gradient w-100 animate-btn-slide">Signup</button>
+              <p class="text-center mt-3">Already have an account? <a href="login page.html">Login</a></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Styles -->
+<style>
+  .login-box {
+    border-radius: 20px;
+    overflow: hidden;
+    background: #90e0ef;
+    padding: 1rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    animation: slideUp 0.5s ease;
+  }
+  .toggle-btn {
+    width: 140px;
+    margin: 0 0.5rem;
+    border-radius: 30px;
+    border: none;
+    padding: 10px;
+    background-color: #eee;
+    color: #333;
+    font-weight: 600;
+    transition: background 0.3s;
+  }
+  .toggle-btn.active {
+    background: linear-gradient(to right, #0d47a1, #1976d2);
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(25, 118, 210, 0.5);
+  }
+  .btn-gradient {
+    background: linear-gradient(to right, #0d47a1, #1976d2);
+    color: white;
+    border: none;
+    padding: 10px;
+    font-weight: 600;
+    border-radius: 30px;
+    transition: background 0.3s ease-in-out, transform 0.3s ease-in-out;
+  }
+  .btn-gradient:hover {
+    opacity: 0.95;
+    transform: scale(1.03);
+  }
+  input.form-control {
+    height: 48px;
+    border-radius: 12px;
+    padding-left: 15px;
+    font-size: 1rem;
+    background: #f1f1f1;
+    border: 1px solid #ccc;
+    transition: box-shadow 0.3s ease-in-out;
+  }
+  input.form-control:focus {
+    border-color: #1976d2;
+    box-shadow: 0 0 8px rgba(25, 118, 210, 0.5);
+    background: #fff;
+  }
+  .animate-fade-in {
+    animation: fadeIn 0.6s ease-in-out;
+  }
+  .animate-btn-slide {
+    animation: btnSlideIn 0.6s ease-in-out;
+  }
+  .animate-pop {
+    animation: popIn 0.4s ease-in-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes btnSlideIn {
+    from { transform: translateX(-100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes slideUp {
+    0% { transform: translateY(30px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  .greeting-box {
+    background: linear-gradient(to right, #caf0f8, #ade8f4);
+    padding: 1rem;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0, 119, 182, 0.1);
+  }
+  .greeting-box h3 {
+    color: #023e8a;
+    margin-bottom: 0.25rem;
+  }
+  .greeting-box p {
+    color: #03045e;
+    margin: 0;
+    font-size: 1rem;
+  }
+  .separator-line {
+    position: absolute;
+    right: -12px;
+    top: 20px;
+    height: calc(100% - 40px);
+    width: 3px;
+    background: linear-gradient(to bottom, #0077b6, #90e0ef);
+    border-radius: 3px;
+  }
+</style>
+
+<!-- Modal Scripts -->
+<script>
+  const loginSection = document.getElementById("login-section");
+  const signupSection = document.getElementById("signup-section");
+  const btnShowLogin = document.getElementById("showLogin");
+  const btnShowSignup = document.getElementById("showSignup");
+
+  function toggleForm(showLogin) {
+    loginSection.style.display = showLogin ? "block" : "none";
+    signupSection.style.display = showLogin ? "none" : "block";
+    btnShowLogin.classList.toggle("active", showLogin);
+    btnShowSignup.classList.toggle("active", !showLogin);
+  }
+
+  btnShowLogin.addEventListener("click", () => toggleForm(true));
+  btnShowSignup.addEventListener("click", () => toggleForm(false));
+
+  document.getElementById("switchToSignup").addEventListener("click", function (e) {
+    e.preventDefault();
+    toggleForm(false);
+  });
+
+  document.getElementById("switchToLogin").addEventListener("click", function (e) {
+    e.preventDefault();
+    toggleForm(true);
+  });
+</script>
+
+  <!-- Chart.js for dashboard -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    (() => {
+      // Application State
+      let compactView = false;
+      let allDMs = [];
+      let filteredDMs = [];
+
+      // Simulated senders and contents for DMs (some scammy)
+      const senders = [
+        'Telegram Bot',
+        'Instagram Promo',
+        'John (Friend)',
+        'Unknown Contact',
+        'WhatsApp Alert',
+        'Telegram Friend',
+        'Instagram Influencer',
+        'Crypto Offer',
+        'Unknown #123',
+        'Support Team'
+      ];
+
+      const scamPhrases = [
+        'Win a free iPhone now! Click here: http://scam.link',
+        'Limited offer! View this now: insta.link/offer',
+        'Please verify your bank details at http://fakebank.com',
+        'Get your cashback at http://fakecashbackxyz.com',
+        'Urgent! Your account will be blocked if you don’t click http://phishingsite.net',
+        'Claim your prize now: http://prize.fake',
+        'Money doubling today! Visit http://getrichfast.com',
+        'Secure your account: http://security-alerts.fake',
+      ];
+
+      const safePhrases = [
+        'Hey, you free for a game night?',
+        'Let’s meet tomorrow at noon.',
+        'Can you send the report?',
+        'Happy Birthday! Hope you have a great day.',
+        'Did you see the new episode?',
+        'Lunch plans?',
+        'Check out this cool photo I took!',
+        'Are you coming to the event?',
+        'Let’s catch up soon!',
+        'That was a great movie!',
+      ];
+
+      // Descriptions for scam risks
+      const riskDescriptions = {
+        low: 'Message seems safe with no suspicious content detected.',
+        medium: 'Message contains potentially risky links or keywords, exercise caution.',
+        high: 'Message contains high-risk scam indicators such as phishing links or fraudulent offers.',
+      };
+
+      // Helper: generate random time description
+      function relativeTimeString() {
+        const units = [
+          { label: 'sec', max: 59 },
+          { label: 'min', max: 59 },
+          { label: 'hr', max: 23 },
+          { label: 'day', max: 29 },
+          { label: 'month', max: 11 },
+          { label: 'yr', max: 10 }
+        ];
+        const unit = units.find(u => Math.random() < 0.9) || units[units.length - 1];
+        const value = Math.floor(Math.random() * unit.max) + 1;
+        return value === 1 ? `1 ${unit.label} ago` : `${value} ${unit.label}s ago`;
+      }
+
+      // Risk levels weights for simulation
+      const riskLevels = [
+        { level: 'high', weight: 0.30 },
+        { level: 'medium', weight: 0.40 },
+        { level: 'low', weight: 0.30 },
+      ];
+
+      // Pick risk level based on weights
+      function pickRiskLevel() {
+        const rnd = Math.random();
+        let cumulative = 0;
+        for (const risk of riskLevels) {
+          cumulative += risk.weight;
+          if (rnd < cumulative) return risk.level;
+        }
+        return 'low';
+      }
+
+      // Generate a random DM object - simulated scam or safe DM
+      function generateRandomDM() {
+        const risk = pickRiskLevel();
+
+        let sender, content;
+        if (risk === 'high') {
+          sender = senders[Math.floor(Math.random() * (senders.length / 2))];
+          content = scamPhrases[Math.floor(Math.random() * scamPhrases.length)];
+        } else if (risk === 'medium') {
+          sender = senders[Math.floor(Math.random() * (senders.length / 1.5))];
+          const safeOrScam = Math.random() < 0.5 ? scamPhrases : safePhrases;
+          content = safeOrScam[Math.floor(Math.random() * safeOrScam.length)];
+        } else {
+          sender = senders[Math.floor(senders.length / 2 + Math.random() * senders.length / 2)];
+          content = safePhrases[Math.floor(Math.random() * safePhrases.length)];
+        }
+        return {
+          id: crypto.randomUUID(),
+          sender,
+          content,
+          risk,
+          time: relativeTimeString(),
+          description: riskDescriptions[risk],
+        };
+      }
+
+      // UI Elements
+      const dmListEl = document.getElementById('dmList');
+      const emptyStateEl = document.getElementById('emptyState');
+      const searchInputEl = document.getElementById('searchInput');
+      const btnToggleView = document.getElementById('btnToggleView');
+      const btnClearAlerts = document.getElementById('btnClearAlerts');
+      const notificationPopup = document.getElementById('notification-popup');
+      const notificationMessage = document.getElementById('notification-message');
+      const btnNotifyContinue = document.getElementById('btn-notify-continue');
+      const btnNotifyBlock = document.getElementById('btn-notify-block');
+
+      // Function to get card CSS class for risk level
+      function getCardClass(risk) {
+        return `card-risk-${risk}`;
+      }
+
+      // Sanitize to prevent injection - simple text replace for & and < >
+      function sanitizeHTML(str) {
+        return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      // Render DM messages based on current filteredDMs and compactView
+      function renderDMs() {
+        dmListEl.innerHTML = '';
+        if (filteredDMs.length === 0) {
+          emptyStateEl.style.display = 'block';
+          return;
+        }
+        emptyStateEl.style.display = 'none';
+
+        for (const dm of filteredDMs) {
+          const col = document.createElement('div');
+          col.className = 'col-md-6 col-lg-4';
+
+          col.innerHTML = `
+            <div class="card shadow-sm ${getCardClass(dm.risk)}" tabindex="0" role="article" aria-label="Message from ${dm.sender} with ${dm.risk} risk">
+              <div class="card-body">
+                <h5 class="card-title">${sanitizeHTML(dm.sender)}</h5>
+                ${!compactView ? `<p class="card-text">${sanitizeHTML(dm.content)}</p>` : ''}
+                <div class="scam-description">${sanitizeHTML(dm.description)}</div>
+                <span class="badge bg-${dm.risk === 'high' ? 'danger' : dm.risk === 'medium' ? 'warning text-dark' : 'success'} text-uppercase" aria-label="${dm.risk} risk level" style="margin-top:6px;">
+                  ${dm.risk} risk
+                </span>
+                <div class="action-buttons">
+                  <button type="button" class="btn btn-outline-success btn-continue" aria-label="Continue interaction with sender">Continue</button>
+                  <button type="button" class="btn btn-outline-danger btn-block" aria-label="Block sender">Block</button>
+                </div>
+              </div>
+              <div class="card-footer" aria-label="Received time">${sanitizeHTML(dm.time)}</div>
+            </div>
+          `;
+          dmListEl.appendChild(col);
+
+          // Attach event listeners for Continue and Block buttons
+          const card = col.querySelector('.card');
+          const continueBtn = card.querySelector('.btn-continue');
+          const blockBtn = card.querySelector('.btn-block');
+
+          continueBtn.addEventListener('click', () => {
+            alert(`You chose to CONTINUE with messages from "${dm.sender}". Stay cautious!`);
+          });
+          blockBtn.addEventListener('click', () => {
+            if(confirm(`Are you sure you want to BLOCK "${dm.sender}" and remove all their messages?`)) {
+              // Remove all messages from this sender
+              allDMs = allDMs.filter(m => m.sender !== dm.sender);
+              filterDMs();
+              renderDMs();
+              hideNotification();
+            }
+          });
+        }
+      }
+
+      // Filter DMs based on search input
+      function filterDMs() {
+        const query = searchInputEl.value.trim().toLowerCase();
+        if (query === '') {
+          filteredDMs = [...allDMs];
+        } else {
+          filteredDMs = allDMs.filter(dm =>
+            dm.sender.toLowerCase().includes(query) || dm.content.toLowerCase().includes(query)
+          );
+        }
+      }
+
+      // Clear all alerts function
+      function clearAlerts() {
+        if (confirm('Are you sure you want to clear all detected scam messages?')) {
+          allDMs = [];
+          filteredDMs = [];
+          renderDMs();
+          hideNotification();
+        }
+      }
+
+      // Toggle compact view function
+      function toggleView() {
+        compactView = !compactView;
+        btnToggleView.setAttribute('aria-pressed', compactView.toString());
+        btnToggleView.innerHTML = compactView
+          ? '<i class="fas fa-expand"></i><span class="visually-hidden">Toggle Detailed View</span>'
+          : '<i class="fas fa-compress"></i><span class="visually-hidden">Toggle Compact View</span>';
+        renderDMs();
+      }
+
+      // Show notification popup for high risk DM
+      function showNotification(dm) {
+        notificationMessage.textContent = `High-risk scam detected from "${dm.sender}": ${dm.content}`;
+        notificationPopup.style.display = 'block';
+
+        // Store current DM for possible button actions
+        notificationPopup.currentDM = dm;
+      }
+
+      // Hide notification popup
+      function hideNotification() {
+        notificationPopup.style.display = 'none';
+        notificationPopup.currentDM = null;
+      }
+
+      // Handle notification button "Continue"
+      function onNotifyContinue() {
+        alert(`You chose to CONTINUE interaction with "${notificationPopup.currentDM.sender}". Please be cautious.`);
+        hideNotification();
+      }
+
+      // Handle notification button "Block"
+      function onNotifyBlock() {
+        if(confirm(`Block "${notificationPopup.currentDM.sender}" and remove all their messages?`)) {
+          allDMs = allDMs.filter(m => m.sender !== notificationPopup.currentDM.sender);
+          filterDMs();
+          renderDMs();
+          hideNotification();
+        }
+      }
+
+      // Sanitize function reused inside IIFE for security
+      function sanitizeHTML(str) {
+        return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      // Simulate real-time incoming DMs every 4–10 seconds
+      function startRealTimeSimulation() {
+        const minInterval = 4000;
+        const maxInterval = 10000;
+        function addNewDM() {
+          const newDM = generateRandomDM();
+          allDMs.unshift(newDM); // newest on top
+          filterDMs();
+          renderDMs();
+          if(newDM.risk === 'high'){
+            showNotification(newDM);
+          }
+          scheduleNext();
+        }
+        function scheduleNext() {
+          const timeout = Math.floor(Math.random() * (maxInterval - minInterval)) + minInterval;
+          setTimeout(addNewDM, timeout);
+        }
+        // Start
+        scheduleNext();
+      }
+
+      // Initialize app
+      function init() {
+        // Initial empty arrays
+        allDMs = [];
+        filteredDMs = [];
+        renderDMs();
+
+        // Add event listeners
+        searchInputEl.addEventListener('input', () => {
+          filterDMs();
+          renderDMs();
+        });
+        btnClearAlerts.addEventListener('click', clearAlerts);
+        btnToggleView.addEventListener('click', toggleView);
+
+        btnNotifyContinue.addEventListener('click', onNotifyContinue);
+        btnNotifyBlock.addEventListener('click', onNotifyBlock);
+
+        // Start real-time DM simulation
+        startRealTimeSimulation();
+      }
+
+      window.addEventListener('load', init);
+    })();
+  </script>
+  </body>
+</html>

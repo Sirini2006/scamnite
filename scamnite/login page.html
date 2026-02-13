@@ -1,0 +1,208 @@
+<!-- Login/Signup Modal with Tab Toggle Layout and Animation -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg animate-pop">
+    <div class="modal-content login-box d-flex justify-content-center">
+      <div class="row g-4 align-items-center justify-content-center w-100">
+        <div class="col-md-5 p-4 d-flex align-items-center justify-content-center position-relative">
+  <div class="separator-line"></div>
+  <div class="greeting-box text-center animate-fade-in">
+    <h3 class="fw-bold">👋 Welcome!</h3>
+    <p class="lead">Join our community and explore the power of connection.</p>
+  </div>
+<br>
+<div class="col-md-6 p-5 ms-md-3">
+          <div class="d-flex justify-content-center mb-4">
+            <button class="btn toggle-btn active" id="showLogin">Login</button>
+            <button class="btn toggle-btn" id="showSignup">Signup</button>
+          </div>
+
+          <div id="login-section" class="animate-fade-in">
+            <h2 class="text-center mb-4">Login Form</h2>
+            <form id="loginForm">
+              <div class="mb-4">
+                <input type="email" class="form-control" placeholder="Email Address" required />
+              </div>
+              <br>
+              <div class="mb-4">
+                <input type="password" class="form-control" placeholder="Password" required />
+              </div>
+              <div class="mb-3 text-end">
+                <a href="#" class="text-primary small">Forgot password?</a>
+              </div>
+              <br>
+              <button type="submit" class="btn btn-gradient w-100 animate-btn-slide">Login</button>
+              <br>
+              <p class="text-center mt-3">Not a member? <a href="#" id="switchToSignup">Signup now</a></p>
+            </form>
+          </div>
+
+          <div id="signup-section" class="animate-fade-in" style="display: none;">
+            <h2 class="text-center mb-4">Signup Form</h2>
+            <form id="signupForm">
+              <div class="mb-4">
+                <input type="email" class="form-control" placeholder="Email Address" required />
+              </div>
+              <br>
+              <div class="mb-4">
+                <input type="password" class="form-control" placeholder="Password" required />
+              </div>
+              <br>
+              <div class="mb-4">
+                <input type="password" class="form-control" placeholder="Confirm password" required />
+              </div>
+              <br>
+              <button type="submit" class="btn btn-gradient w-100 animate-btn-slide">Signup</button>
+              <p class="text-center mt-3">Already have an account? <a href="#" id="switchToLogin">Login</a></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.login-box {
+  border-radius: 20px;
+  overflow: hidden;
+  background: #90e0ef;
+  padding: 1rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  animation: slideUp 0.5s ease;
+}
+.toggle-btn {
+  width: 140px;
+  margin: 0 0.5rem;
+  border-radius: 30px;
+  border: none;
+  padding: 10px;
+  background-color: #eee;
+  color: #333;
+  font-weight: 600;
+  transition: background 0.3s;
+}
+.toggle-btn.active {
+  background: linear-gradient(to right, #0d47a1, #1976d2);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(25, 118, 210, 0.5);
+}
+.btn-gradient {
+  background: linear-gradient(to right, #0d47a1, #1976d2);
+  color: white;
+  border: none;
+  padding: 10px;
+  font-weight: 600;
+  border-radius: 30px;
+  transition: background 0.3s ease-in-out, transform 0.3s ease-in-out;
+}
+.btn-gradient:hover {
+  opacity: 0.95;
+  transform: scale(1.03);
+}
+input.form-control {
+  height: 48px;
+  border-radius: 12px;
+  padding-left: 15px;
+  font-size: 1rem;
+  background: #f1f1f1;
+  border: 1px solid #ccc;
+  transition: box-shadow 0.3s ease-in-out;
+}
+input.form-control:focus {
+  border-color: #1976d2;
+  box-shadow: 0 0 8px rgba(25, 118, 210, 0.5);
+  background: #fff;
+}
+.animate-fade-in {
+  animation: fadeIn 0.6s ease-in-out;
+}
+.animate-btn-slide {
+  animation: btnSlideIn 0.6s ease-in-out;
+}
+.animate-pop {
+  animation: popIn 0.4s ease-in-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes btnSlideIn {
+  from { transform: translateX(-100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes popIn {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes slideUp {
+  0% { transform: translateY(30px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@media (max-width: 768px) {
+  .login-box {
+    padding: 1rem;
+  }
+  .toggle-btn {
+    width: 120px;
+    font-size: 0.9rem;
+  }
+}
+.greeting-box {
+  background: linear-gradient(to right, #caf0f8, #ade8f4);
+  padding: 1rem;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(0, 119, 182, 0.1);
+  animation: fadeIn 0.8s ease-in-out;
+}
+.greeting-box h3 {
+  color: #023e8a;
+  margin-bottom: 0.25rem;
+}
+.greeting-box p {
+  color: #03045e;
+  margin: 0;
+  font-size: 1rem;
+}
+.separator-line {
+  position: absolute;
+  right: -12px;
+  top: 20px;
+  height: calc(100% - 40px);
+  width: 3px;
+  background: linear-gradient(to bottom, #0077b6, #90e0ef);
+  animation: growLine 1s ease forwards;
+  border-radius: 3px;
+}
+
+@keyframes growLine {
+  from { height: 0; opacity: 0; }
+  to { height: calc(100% - 40px); opacity: 1; }
+}
+</style>
+
+<script>
+  const loginSection = document.getElementById("login-section");
+  const signupSection = document.getElementById("signup-section");
+  const btnShowLogin = document.getElementById("showLogin");
+  const btnShowSignup = document.getElementById("showSignup");
+
+  function toggleForm(showLogin) {
+    loginSection.style.display = showLogin ? "block" : "none";
+    signupSection.style.display = showLogin ? "none" : "block";
+    btnShowLogin.classList.toggle("active", showLogin);
+    btnShowSignup.classList.toggle("active", !showLogin);
+  }
+
+  btnShowLogin.addEventListener("click", () => toggleForm(true));
+  btnShowSignup.addEventListener("click", () => toggleForm(false));
+
+  document.getElementById("switchToSignup").addEventListener("click", function (e) {
+    e.preventDefault();
+    toggleForm(false);
+  });
+
+  document.getElementById("switchToLogin").addEventListener("click", function (e) {
+    e.preventDefault();
+    toggleForm(true);
+  });
+</script>
